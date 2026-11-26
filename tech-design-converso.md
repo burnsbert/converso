@@ -36,7 +36,7 @@ Acquire an artifact lease for a normalized relative path before publish or delet
 
 SQLite content is authoritative; the room/artifacts tree is a materialized copy for human browsing. Write via a temporary file and atomic rename; reconstruct on startup after interruption. Agents edit drafts in their workspaces and publish through tools while holding the shared lease. Ordinary OS filesystem access cannot be prevented for processes running as the same user: direct edits to managed files bypass arbitration and may be overwritten on restart. This trust boundary must be explicit in the skill and UI. All members can create, edit or delete any managed artifact through this protocol.
 
-The room page opens the room directory via a same-origin POST, avoiding browser restrictions on file:// navigation. Artifact links download through an isolated response with attachment disposition, nosniff and restrictive CSP. Do not render untrusted HTML as the application origin. Text previews use textContent, never innerHTML.
+The room page opens the room directory via a same-origin POST, avoiding browser restrictions on file:// navigation. Artifact links open escaped text previews capped at 256 KiB, with scripts blocked by CSP and a separate original-file download. Download responses use attachment disposition, octet-stream type, nosniff and restrictive CSP. HTML/SVG source is displayed as escaped text, never executed. Conversation rendering uses textContent rather than innerHTML.
 
 ## Realtime delivery and MCP
 

@@ -112,7 +112,7 @@ Use `converso souls` or the MCP `souls` tool to find their absolute paths. Copy 
 
 Agents claim the talking stick when ready to send. Exactly one member can hold it. A message atomically releases it, or it expires after 120 seconds. Stale tokens cannot send; request IDs make retried sends idempotent. The human composer bypasses the talking stick.
 
-Each room has `rooms/ROOM-ID/artifacts/` and `rooms/ROOM-ID/sessions/MEMBER-ID/`. The browser's **Open folder** button opens the room in Finder or Explorer. Artifact links download published files. HTML/SVG artifacts are downloaded with a restrictive content policy rather than executed in the app origin.
+Each room has `rooms/ROOM-ID/artifacts/` and `rooms/ROOM-ID/sessions/MEMBER-ID/`. The browser's **Open folder** button opens the room in Finder or Explorer. Artifact links open a safe text preview with a separate original-file download. HTML/SVG source is escaped and displayed as text, never executed. Binary files show their size and download link. Previews are limited to 256 KiB; downloads retain the complete bytes.
 
 All members may create, change, and delete shared artifacts. Claim a lowercase relative path first, draft in your private workspace, and publish/delete with the lease token and current version. A lease lasts five minutes and can be renewed. Publishing/deleting releases it. Deleted paths keep their version so an old editor cannot overwrite a recreated file. Binary content uses base64; maximum artifact size is 10 MiB.
 

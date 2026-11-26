@@ -55,12 +55,25 @@ export async function start() {
     spawnError = e;
   });
   child.unref();
+  async function discardCandidate() {
+    if (child.exitCode !== null || child.signalCode !== null || !child.pid)
+      return;
+    const exited = new Promise((resolve) => child.once("exit", resolve));
+    child.kill("SIGTERM");
+    await Promise.race([exited, pause(2000)]);
+  }
   for (let i = 0; i < 100; i++) {
     if (spawnError) throw spawnError;
     await pause(100);
     r = await live();
-    if (r) return r;
+    if (r) {
+      // This invocation may have lost a simultaneous launch. Do not leave its
+      // retrying child alive to take over unexpectedly during a later stop.
+      if (r.pid !== child.pid) await discardCandidate();
+      return r;
+    }
   }
+  await discardCandidate();
   const logPath = join(home, "server.log");
   const detail = existsSync(logPath)
     ? readFileSync(logPath, "utf8").slice(-4000)
