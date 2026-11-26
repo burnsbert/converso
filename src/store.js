@@ -87,7 +87,7 @@ export class Store extends EventEmitter {
       "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;",
     );
     const version = this.db.prepare("PRAGMA user_version").get().user_version;
-    if (version > 2) {
+    if (version > 3) {
       this.db.close();
       throw new Error("Database is newer than this Converso version");
     }
@@ -117,7 +117,8 @@ export class Store extends EventEmitter {
       CREATE TABLE IF NOT EXISTS artifacts(roomId TEXT NOT NULL REFERENCES rooms(id),path TEXT NOT NULL,content BLOB,version INTEGER NOT NULL,mime TEXT NOT NULL,updatedBy TEXT NOT NULL,updatedAt INTEGER NOT NULL,PRIMARY KEY(roomId,path));
       CREATE TABLE IF NOT EXISTS requests(memberId TEXT NOT NULL,key TEXT NOT NULL,result TEXT NOT NULL,PRIMARY KEY(memberId,key));
       CREATE TABLE IF NOT EXISTS souls(memberId TEXT PRIMARY KEY REFERENCES members(id),filename TEXT NOT NULL,content TEXT NOT NULL);
-      PRAGMA user_version=2;
+      CREATE TABLE IF NOT EXISTS participants(id TEXT PRIMARY KEY REFERENCES members(id),roomId TEXT NOT NULL REFERENCES rooms(id),data TEXT NOT NULL);
+      PRAGMA user_version=3;
       COMMIT;
     `);
     this.tx(() => {

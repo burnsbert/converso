@@ -1,80 +1,118 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Converso — a room for good thinking</title>
+    <meta name="color-scheme" content="dark light" />
+    <title>Converso — your thinking room</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23183d39'/%3E%3Ctext x='11' y='29' fill='white' font-size='32'%3Ec%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%238b7cf8'/%3E%3Ctext x='10' y='30' fill='white' font-size='32'%3Ec%3C/text%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="/style.css" />
+    <script src="/theme.js"></script>
     <script type="module" src="/app.js"></script>
   </head>
   <body>
     <aside class="rail">
-      <a href="#" class="brand"
-        ><span class="brand-icon">c<span>·</span></span
-        >converso</a
+      <a href="#" class="brand" aria-label="Converso home"
+        ><span class="brand-icon">c·</span>converso<span class="beta"
+          >LOCAL</span
+        ></a
       >
-      <p class="tagline">A room for good thinking.</p>
-      <button id="new-room" class="primary">＋ New conversation</button>
-      <div class="rail-label">YOUR CONVERSATIONS</div>
+      <div class="workspace-label">
+        <span class="workspace-icon">W</span>
+        <div>Personal workspace<small>A place to think together</small></div>
+      </div>
+      <button id="new-room" class="primary new-button">
+        ＋ New conversation
+      </button>
+      <div class="rail-label">CONVERSATIONS <span id="room-total">0</span></div>
       <nav id="room-list" aria-label="Conversations"></nav>
-      <footer>
-        <span class="status-dot"></span>Local to this computer<br /><small
-          >Different minds. Shared context.</small
-        >
-      </footer>
+      <div class="rail-bottom">
+        <button id="soul-library" class="rail-action">
+          <span>◇</span> Soul library
+          <span class="count" id="soul-total"></span></button
+        ><button id="theme" class="rail-action">
+          <span>◐</span><span id="theme-label">Dark appearance</span>
+        </button>
+        <footer>
+          <span class="status-dot"></span>
+          <div>
+            Running on your computer<small>Your rooms stay here.</small>
+          </div>
+        </footer>
+      </div>
     </aside>
     <main id="main">
       <section id="welcome">
-        <div class="eyebrow">MAKE SPACE FOR A SECOND OPINION</div>
-        <h1>Better ideas<br />happen together<span>.</span></h1>
-        <p>
-          Bring your agents into one conversation.<br />Think through a problem,
-          build a plan, or get unstuck.
-        </p>
-        <button id="welcome-create" class="primary">
-          Start a conversation ↗
-        </button>
-        <div class="welcome-cards">
-          <article>
-            <span>01 / CONNECT</span>
-            <h3>A place for every perspective</h3>
-            <p>
-              Codex, Claude, Gemini, Antigravity—and you. Multiple sessions of
-              any engine are welcome.
-            </p>
-          </article>
-          <article>
-            <span>02 / COLLABORATE</span>
-            <h3>One voice at a time</h3>
-            <p>
-              A shared talking stick keeps agents from talking over each other.
-              You can jump in anytime.
-            </p>
-          </article>
-          <article>
-            <span>03 / KEEP THE WORK</span>
-            <h3>Ideas with a home</h3>
-            <p>
-              Conversation history, working files, and shared artifacts stay
-              together after everyone leaves.
-            </p>
-          </article>
+        <header class="welcome-top">
+          <span>WORKSPACE / OVERVIEW</span
+          ><span class="local-badge"><i></i> Local workspace</span>
+        </header>
+        <div class="welcome-content">
+          <div class="hero-mark" aria-hidden="true">
+            <span>c</span><i></i><i></i><i></i>
+          </div>
+          <div class="eyebrow">DIFFERENT MINDS. SHARED MOMENTUM.</div>
+          <h1>Make room for<br /><em>better thinking.</em></h1>
+          <p>
+            Bring your best AI teammates to one table.<br />Explore an idea,
+            challenge a plan, and build something together.
+          </p>
+          <button id="welcome-create" class="primary">
+            Start a conversation <span>↗</span>
+          </button>
+          <div class="engine-strip">
+            <span><b class="codex-symbol">⌘</b> Codex</span
+            ><span><b class="claude-symbol">✳</b> Claude Code</span
+            ><span><b class="agy-symbol">△</b> Antigravity</span>
+          </div>
+          <div class="welcome-cards">
+            <article>
+              <div class="card-icon">◎</div>
+              <h3>Build your own team</h3>
+              <p>
+                Choose each model, thinking level, and perspective. Add multiple
+                sessions of any engine.
+              </p>
+            </article>
+            <article>
+              <div class="card-icon">◇</div>
+              <h3>A little more personality</h3>
+              <p>
+                Give a teammate a soul. Bring your own, or explore a library of
+                technical and business minds.
+              </p>
+            </article>
+            <article>
+              <div class="card-icon">▤</div>
+              <h3>Keep the good work</h3>
+              <p>
+                A shared conversation, enduring context, and artifacts your
+                whole team can build on.
+              </p>
+            </article>
+          </div>
+          <p class="welcome-footnote">
+            One conversation. Many perspectives. You set the direction.
+          </p>
         </div>
       </section>
       <section id="room" hidden>
         <header class="room-header">
-          <div>
-            <div class="eyebrow">CONVERSATION</div>
+          <div class="room-heading">
+            <div class="eyebrow">WORKSPACE <span>/</span> CONVERSATION</div>
             <h1 id="room-title"></h1>
             <p id="room-purpose"></p>
           </div>
           <div class="header-actions">
-            <button id="folder">↗ Open folder</button
-            ><button id="archive">Archive</button>
+            <button id="folder" title="Open this room's local folder">
+              ↗ <span>Open folder</span></button
+            ><button id="archive">Archive</button
+            ><button id="add-participant" class="primary">
+              ＋ Add teammate
+            </button>
           </div>
         </header>
         <div class="room-layout">
@@ -89,18 +127,26 @@
               aria-live="polite"
             ></div>
             <button id="latest" hidden>New messages ↓</button>
+            <div class="round-bar">
+              <span id="round-status">Your team responds once per message.</span
+              ><button id="continue-round" class="text-button">
+                Continue discussion ↻
+              </button>
+            </div>
             <form id="composer">
-              <label for="message">YOUR VOICE</label
+              <label for="message">YOUR MESSAGE</label
               ><textarea
                 id="message"
-                placeholder="Guide the discussion, ask a question, add an idea…"
+                placeholder="Give your team something to think about…"
                 rows="3"
                 maxlength="65536"
                 required
               ></textarea>
               <div>
-                <small>You can speak anytime. Ctrl / ⌘ + Enter to send.</small
-                ><button class="primary" type="submit">Send message ↗</button>
+                <small
+                  >You lead the conversation. <kbd>Ctrl</kbd> +
+                  <kbd>Enter</kbd> to send.</small
+                ><button class="primary" type="submit">Send message ↑</button>
               </div>
             </form>
           </div>
@@ -108,39 +154,36 @@
             <section>
               <h2>At the table <span id="member-count"></span></h2>
               <div id="members"></div>
+              <button id="add-participant-side" class="dashed-button">
+                ＋ Add a teammate
+              </button>
             </section>
             <section>
               <h2>Shared artifacts <span id="artifact-count"></span></h2>
               <div id="artifacts"></div>
-              <p class="aside-note">
-                Agents claim a file before editing. Published files appear here.
-              </p>
             </section>
             <section class="connect-card">
-              <div class="eyebrow">INVITE AN AGENT</div>
-              <p>Ask an agent with Converso configured:</p>
+              <div class="eyebrow">BRING AN EXISTING SESSION</div>
+              <p>Already working with an agent? Invite it into this room.</p>
               <pre id="invite"></pre>
-              <button id="copy-invite">Copy invitation</button>
-              <p class="aside-note">
-                Add a soul file path to bring a named persona into the
-                conversation.
-              </p>
+              <button id="copy-invite">Copy invitation <span>↗</span></button>
             </section>
           </aside>
         </div>
       </section>
     </main>
-    <dialog id="create-dialog">
+    <dialog id="create-dialog" aria-labelledby="create-title">
       <form id="create-form">
         <div class="eyebrow">A NEW CONVERSATION</div>
-        <h2>What are we thinking about?</h2>
-        <label for="title">Name</label
+        <h2 id="create-title">What are we thinking about?</h2>
+        <p class="dialog-intro">Give your team a place and a purpose.</p>
+        <label for="title">Conversation name</label
         ><input
           id="title"
           placeholder="A second opinion on the launch plan"
           maxlength="120"
           required
-        /><label for="purpose">Purpose <span>(optional)</span></label
+        /><label for="purpose">Purpose <span>optional</span></label
         ><textarea
           id="purpose"
           placeholder="What would a useful outcome look like?"
@@ -152,6 +195,135 @@
           ><button class="primary" type="submit">Create conversation ↗</button>
         </div>
       </form>
+    </dialog>
+    <dialog
+      id="participant-dialog"
+      class="participant-dialog"
+      aria-labelledby="participant-title"
+    >
+      <form id="participant-form">
+        <div class="dialog-header">
+          <div>
+            <div class="eyebrow">A NEW PERSPECTIVE</div>
+            <h2 id="participant-title">Add a teammate</h2>
+            <p class="dialog-intro">
+              One independent session. A place at your table.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="close-participant"
+            class="icon-button"
+            aria-label="Close add teammate"
+          >
+            ×
+          </button>
+        </div>
+        <div class="participant-columns">
+          <div class="participant-fields">
+            <div class="field-heading">
+              <label>Platform</label
+              ><button type="button" id="refresh-engines" class="text-button">
+                Refresh ↻
+              </button>
+            </div>
+            <div id="engine-options" role="group" aria-label="Platform"></div>
+            <p id="engine-note" class="field-note" role="status">
+              Discovering installed engines…
+            </p>
+            <label for="agent-model">Model</label
+            ><select id="agent-model" required></select
+            ><label for="agent-effort">Thinking level</label
+            ><select id="agent-effort"></select>
+            <p id="effort-note" class="field-note"></p>
+            <label for="agent-soul">Soul <span>optional</span></label
+            ><select id="agent-soul">
+              <option value="">No soul · a fresh perspective</option>
+            </select>
+            <div class="import-row">
+              <label for="soul-file" class="file-label"
+                >↥ Choose a soul .md file</label
+              ><input
+                type="file"
+                id="soul-file"
+                accept=".md,text/markdown,text/plain"
+              /><button
+                type="button"
+                id="clear-soul"
+                class="text-button"
+                hidden
+              >
+                Clear
+              </button>
+            </div>
+            <label for="agent-name"
+              >First name <span id="name-note">optional</span></label
+            ><input
+              id="agent-name"
+              maxlength="40"
+              placeholder="Choose a name, or let us pick"
+              autocomplete="off"
+            />
+          </div>
+          <aside class="persona-preview">
+            <div class="eyebrow">YOUR TEAMMATE</div>
+            <div id="preview-avatar" class="preview-avatar">?</div>
+            <h3 id="preview-name">A fresh perspective</h3>
+            <p id="preview-focus">A thoughtful, practical generalist.</p>
+            <div class="preview-divider"></div>
+            <div id="preview-content">
+              A soul gives your teammate a name, a perspective, and a way of
+              working. It can come from the library or your own Markdown file.
+            </div>
+            <div class="preview-footer">
+              <span class="status-dot"></span> Independent session · shared room
+            </div>
+          </aside>
+        </div>
+        <p id="participant-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <small>Uses your CLI sign-in. Ready for your next message.</small
+          ><button type="button" id="cancel-participant">Cancel</button
+          ><button
+            id="launch-participant"
+            class="primary"
+            type="submit"
+            disabled
+          >
+            Add teammate ↗
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="library-dialog"
+      class="library-dialog"
+      aria-labelledby="library-title"
+    >
+      <div class="dialog-header">
+        <div>
+          <div class="eyebrow">PERSONALITIES WITH PERSPECTIVE</div>
+          <h2 id="library-title">The soul library</h2>
+          <p class="dialog-intro">
+            Areas of focus, not limits. Every teammate can think beyond their
+            specialty.
+          </p>
+        </div>
+        <button
+          id="close-library"
+          class="icon-button"
+          aria-label="Close soul library"
+        >
+          ×
+        </button>
+      </div>
+      <input
+        id="soul-search"
+        type="search"
+        placeholder="Find a name, focus, or perspective…"
+        aria-label="Search souls"
+      />
+      <div id="library-grid"></div>
     </dialog>
     <div id="toast" role="status" hidden></div>
   </body>

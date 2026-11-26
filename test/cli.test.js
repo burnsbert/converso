@@ -70,10 +70,14 @@ test("CLI starts once under contention, creates rooms, restarts, preserves histo
   await run("stop");
   assert.match((await run("status")).stdout, /stopped/);
 });
-test("packaged soul library has twelve distinct named, useful personas", () => {
+test("packaged soul library has 24 distinct named, useful personas in two collections", () => {
   const souls = exampleSouls();
-  assert.equal(souls.length, 12);
-  assert.equal(new Set(souls.map((s) => s.name)).size, 12);
+  assert.equal(souls.length, 24);
+  assert.equal(new Set(souls.map((s) => s.name)).size, 24);
+  assert.equal(
+    souls.filter((s) => s.collection === "Council inspired").length,
+    12,
+  );
   for (const s of souls) {
     assert.ok(s.focus);
     const parsed = loadSoul(s.path);

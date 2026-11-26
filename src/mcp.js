@@ -19,7 +19,7 @@ export async function runMcp({ channels = false } = {}) {
   const memberships = new Map(),
     subscriptions = new Set();
   const server = new McpServer(
-    { name: "converso", version: "0.1.0" },
+    { name: "converso", version: "0.2.0" },
     {
       capabilities: {
         logging: {},
@@ -69,7 +69,7 @@ export async function runMcp({ channels = false } = {}) {
   );
   tool(
     "souls",
-    "List twelve example teammate personas, their areas of focus, and absolute soulPath values. Use one when requested, or supply a custom local SOUL.md.",
+    "List example teammate personas, their areas of focus, and absolute soulPath values. Use one when requested, or supply a custom local SOUL.md.",
     {},
     () => ({ souls: exampleSouls() }),
   );

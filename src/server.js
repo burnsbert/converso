@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Store, fail, secret } from "./store.js";
 import { home, port as defaultPort, ensureHome, openTarget } from "./config.js";
+import { Participants } from "./participants.js";
+import { exampleSouls, parseSoul } from "./soul.js";
 
 const web = fileURLToPath(new URL("../web/", import.meta.url));
 const types = {
@@ -25,6 +27,7 @@ export async function startServer({
   port = defaultPort,
   storeOptions = {},
   open = openTarget,
+  participantOptions = {},
 } = {}) {
   ensureHome(root);
   // An OS-backed SQLite lock has no stale PID or stale-directory takeover race.
@@ -62,6 +65,7 @@ export async function startServer({
     browserToken = secret(),
     instance = secret();
   let stopping = false;
+  const participants = new Participants(store, participantOptions);
   const streams = new Set();
   let origin;
   const json = (res, status, data) => {
@@ -115,6 +119,26 @@ export async function startServer({
         });
       if (req.method === "GET" && path === "/api/bootstrap")
         return json(res, 200, { token: browserToken });
+      if (req.method === "GET" && path === "/api/souls")
+        return json(res, 200, {
+          souls: exampleSouls({ includeContent: true }),
+        });
+      if (req.method === "POST" && path === "/api/souls/parse") {
+        if (!isBrowser && !isControl) fail(401, "Authentication required");
+        try {
+          return json(res, 200, parseSoul(body.content, body.filename));
+        } catch (e) {
+          fail(400, e.message);
+        }
+      }
+      if (path === "/api/engines" && ["GET", "POST"].includes(req.method)) {
+        if (req.method === "POST" && !isBrowser && !isControl)
+          fail(401, "Authentication required");
+        const engines = await participants.catalog.list(req.method === "POST");
+        return json(res, 200, {
+          engines: participants.catalog.public(engines),
+        });
+      }
       if (req.method === "POST" && path === "/api/shutdown") {
         if (!isControl) fail(401, "Control token required");
         json(res, 200, { ok: true });
@@ -136,7 +160,11 @@ export async function startServer({
         const [, id, action] = match;
         store.room(id);
         if (req.method === "GET") {
-          if (!action) return json(res, 200, store.snapshot(id));
+          if (!action)
+            return json(res, 200, {
+              ...store.snapshot(id),
+              participants: participants.list(id),
+            });
           if (action === "history")
             return json(
               res,
@@ -246,6 +274,29 @@ export async function startServer({
           }
         }
         if (req.method === "POST") {
+          if (
+            action === "participants" ||
+            action === "continue" ||
+            action?.startsWith("participants/")
+          ) {
+            if (!isBrowser && !isControl) fail(401, "Human session required");
+            if (action === "participants")
+              return json(res, 201, await participants.add(id, body));
+            if (action === "continue") {
+              if (store.room(id).archived) fail(409, "Reopen this room first");
+              participants.queue(id);
+              return json(res, 200, { ok: true });
+            }
+            const controlMatch = action.match(
+              /^participants\/([a-f0-9-]{36})\/(stop|pause|resume)$/,
+            );
+            if (!controlMatch) fail(404, "Unknown session action");
+            return json(
+              res,
+              200,
+              await participants.control(id, controlMatch[1], controlMatch[2]),
+            );
+          }
           if (action === "human") {
             if (!isBrowser && !isControl) fail(401, "Human session required");
             return json(res, 200, store.human(id, body.text));
@@ -257,13 +308,21 @@ export async function startServer({
           }
           if (action === "archive") {
             if (!isBrowser && !isControl) fail(401, "Human session required");
-            return json(res, 200, store.archive(id, !!body.archived));
+            if (body.archived) await participants.stopRoom(id);
+            const result = store.archive(id, !!body.archived);
+            return json(res, 200, result);
           }
           if (action === "join") {
             if (!isControl) fail(401, "Local bridge credentials required");
             return json(res, 200, store.join(id, body));
           }
           const m = store.auth(token, id);
+          const managed = participants.live.get(m.id);
+          if (
+            managed &&
+            ["paused", "stopped", "error"].includes(managed.data.status)
+          )
+            fail(409, "Managed session is paused or stopped");
           let result;
           switch (action) {
             case "heartbeat":
@@ -316,7 +375,7 @@ export async function startServer({
       }
       if (
         req.method === "GET" &&
-        ["/", "/app.js", "/style.css"].includes(path)
+        ["/", "/app.js", "/theme.js", "/style.css"].includes(path)
       ) {
         const name = path === "/" ? "index.html" : path.slice(1);
         const ext = "." + name.split(".").at(-1);
@@ -341,11 +400,13 @@ export async function startServer({
       server.listen(port, "127.0.0.1", resolve);
     });
   } catch (e) {
+    await participants.close();
     store.close();
     authority.close();
     throw e;
   }
   origin = `http://127.0.0.1:${server.address().port}`;
+  participants.url = origin;
   const runtimePath = join(root, "server.json");
   writeFileSync(
     runtimePath,
@@ -368,6 +429,7 @@ export async function startServer({
     if (stopping) return closed;
     stopping = true;
     clearInterval(sweep);
+    await participants.close();
     for (const m of store.all("SELECT id FROM members WHERE leftAt IS NULL"))
       store.leave(m.id, "server stopped");
     for (const res of streams) res.end();
@@ -386,6 +448,7 @@ export async function startServer({
   return {
     server,
     store,
+    participants,
     url: origin,
     control,
     browserToken,

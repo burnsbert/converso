@@ -1,6 +1,6 @@
 {
   "name": "@burnsbert/converso",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local collaboration rooms for coding agents and humans",
   "type": "module",
   "bin": {
@@ -12,7 +12,7 @@
   "scripts": {
     "start": "node bin/converso.js start",
     "test": "node --test --test-concurrency=1",
-    "check": "node --check src/store.js && node --check src/server.js && node --check src/mcp.js && node --check bin/converso.js && node --check web/app.js"
+    "check": "node --check src/store.js && node --check src/server.js && node --check src/mcp.js && node --check src/participants.js && node --check src/engines.js && node --check src/adapters.js && node --check src/process.js && node --check src/bound-mcp.js && node --check bin/converso.js && node --check web/app.js && node --check web/theme.js"
   },
   "files": [
     "bin",
@@ -24,6 +24,8 @@
     "tech-design-converso.md",
     "tech-design-converso.html",
     "VERIFICATION.md",
+    "MANAGED-SESSIONS.md",
+    "COUNCIL-INSPIRATION.md",
     "README.md",
     "LICENSE"
   ],

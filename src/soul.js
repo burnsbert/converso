@@ -28,7 +28,7 @@ export function loadSoul(path) {
     throw new Error("soulPath must be an absolute local path");
   return parseSoul(readFileSync(path, "utf8"), path);
 }
-export function exampleSouls() {
+export function exampleSouls({ includeContent = false } = {}) {
   const dir = new URL("../souls/", import.meta.url);
   return readdirSync(dir)
     .filter((n) => n.endsWith(".md"))
@@ -36,8 +36,12 @@ export function exampleSouls() {
       const path = fileURLToPath(new URL(filename, dir)),
         soul = loadSoul(path);
       return {
+        id: filename,
         name: soul.name,
         focus: soul.content.match(/^focus: (.+)$/m)?.[1],
+        collection:
+          soul.content.match(/^collection: (.+)$/m)?.[1] || "Team essentials",
+        ...(includeContent ? { content: soul.content } : {}),
         path,
         fileUrl: pathToFileURL(path).href,
       };
