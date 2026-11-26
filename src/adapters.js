@@ -66,6 +66,7 @@ export class AgentSession {
       { cwd: c.workspace },
     );
     this.p.on("message", (m) => {
+      if (this.stopped || this.p.closed || this.p.lastError) return;
       // No hidden approval UI: deny unsupported interactive requests explicitly.
       if (c.engine === "codex" && m.id != null && m.method) {
         if (/requestApproval$/.test(m.method))
