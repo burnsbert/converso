@@ -12,6 +12,14 @@ const types = {
   ".css": "text/css",
   ".html": "text/html",
 };
+const escapeHtml = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 export async function startServer({
   root = home,
   port = defaultPort,
@@ -186,6 +194,26 @@ export async function startServer({
               store.off("event", send);
               streams.delete(res);
             });
+            return;
+          }
+          if (action === "artifact/view") {
+            const a = store.readArtifact(id, url.searchParams.get("path"));
+            const text =
+              a.mime.startsWith("text/") ||
+              /\.(md|txt|json|csv|js|ts|py|html|svg|css|yaml|yml|xml)$/i.test(
+                a.path,
+              );
+            const content = text
+              ? `<pre>${escapeHtml(Buffer.from(a.content).subarray(0, 262144).toString("utf8"))}</pre>${a.content.length > 262144 ? "<p>Preview limited to 256 KiB. Download the original for the complete file.</p>" : ""}`
+              : `<p>Binary artifact · ${a.content.length} bytes. Download the original to open it.</p>`;
+            res.setHeader(
+              "Content-Security-Policy",
+              "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+            );
+            res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+            res.end(
+              `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(a.path)} · Converso</title><link rel="stylesheet" href="/style.css"></head><body class="artifact-preview"><main><a href="/#room=${id}">← Back to conversation</a><h1>${escapeHtml(a.path)}</h1><p>Version ${a.version} · ${a.content.length} bytes · displayed as text, never executed</p><a href="/api/rooms/${id}/artifact?path=${encodeURIComponent(a.path)}" download>Download original</a>${content}</main></body></html>`,
+            );
             return;
           }
           if (action === "artifact") {

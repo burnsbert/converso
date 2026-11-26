@@ -61,7 +61,11 @@ export async function start() {
     r = await live();
     if (r) return r;
   }
-  throw new Error(`Server did not start. Inspect ${join(home, "server.log")}`);
+  const logPath = join(home, "server.log");
+  const detail = existsSync(logPath)
+    ? readFileSync(logPath, "utf8").slice(-4000)
+    : "No server log was created.";
+  throw new Error(`Server did not start. Inspect ${logPath}\n${detail}`);
 }
 async function stop() {
   const r = await live();

@@ -439,3 +439,60 @@ test("soul parsing supports explicit first names and rejects ambiguous documents
     /first name/,
   );
 });
+
+test("artifact previews escape executable markup and preserve binary downloads", async (t) => {
+  const { call, room, connect, app } = await fixture(t);
+  const a = await connect("Alice");
+  const lease = (
+    await call(
+      `/rooms/${room}/artifact/claim`,
+      { path: "unsafe.html" },
+      a.token,
+    )
+  ).data;
+  const content =
+    "<script>globalThis.compromised=true</script><img src=x onerror=alert(1)>";
+  assert.equal(
+    (
+      await call(
+        `/rooms/${room}/artifact/publish`,
+        { ...lease, content, mime: "text/html" },
+        a.token,
+      )
+    ).status,
+    200,
+  );
+  const preview = await fetch(
+    app.url + `/api/rooms/${room}/artifact/view?path=unsafe.html`,
+  );
+  const html = await preview.text();
+  assert.ok(html.includes("&lt;script&gt;"));
+  assert.ok(!html.includes("<script>"));
+  assert.match(
+    preview.headers.get("content-security-policy"),
+    /default-src 'none'/,
+  );
+  const original = await fetch(
+    app.url + `/api/rooms/${room}/artifact?path=unsafe.html`,
+  );
+  assert.equal(await original.text(), content);
+  assert.match(original.headers.get("content-disposition"), /attachment/);
+  const bytes = Buffer.from([0, 255, 12, 128]);
+  const binary = (
+    await call(`/rooms/${room}/artifact/claim`, { path: "bytes.bin" }, a.token)
+  ).data;
+  await call(
+    `/rooms/${room}/artifact/publish`,
+    {
+      ...binary,
+      content: bytes.toString("base64"),
+      encoding: "base64",
+      mime: "application/octet-stream",
+    },
+    a.token,
+  );
+  const downloaded = await fetch(
+    app.url + `/api/rooms/${room}/artifact?path=bytes.bin`,
+  );
+  assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), bytes);
+});

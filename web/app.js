@@ -109,7 +109,9 @@ function renderState() {
   $("artifacts").replaceChildren();
   for (const a of state.artifacts) {
     const link = node("a", undefined, "artifact");
-    link.href = `/api/rooms/${roomId}/artifact?path=${encodeURIComponent(a.path)}`;
+    link.href = `/api/rooms/${roomId}/artifact/view?path=${encodeURIComponent(a.path)}`;
+    link.target = "_blank";
+    link.rel = "noopener";
     link.append(
       node("span", "↗ " + a.path),
       node(

@@ -17,6 +17,25 @@
     sans-serif;
   font-size: 14px;
 }
+.artifact-preview {
+  display: block;
+  height: auto;
+  overflow: auto;
+}
+.artifact-preview main {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 24px;
+}
+.artifact-preview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 24px;
+  margin-top: 24px;
+  line-height: 1.7;
+}
 * {
   box-sizing: border-box;
 }
