@@ -21,6 +21,8 @@ Last updated: 2026-11-26. This file records observed evidence, separately from c
 
 ### Current boundaries
 
+The main extension implementation passed all six Windows/macOS/Linux × Node 22.13/24 jobs in [run 45907156641](https://github.com/burnsbert/converso/actions/runs/45907156641), for commit `0e56f8ca708606e00f4d9a10fa2d8ef40f40b5d1`. Subsequent small fixes for late shutdown requests and bound-history pagination have focused local coverage and their own CI runs.
+
 - Claude's discovery and protocol adapter are tested; real Claude inference still needs the user's CLI sign-in. Catalog access does not prove inference entitlement or remaining quota.
 - Native provider inference was exercised on Windows. Cross-platform CI exercises deterministic process/HTTP/MCP behavior, not signed-in provider calls.
 - The native Claude stream-control catalog is version-sensitive. An incompatible CLI produces an explicit catalog error rather than a guessed model list.

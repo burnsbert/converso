@@ -177,6 +177,13 @@ test("bound MCP can publish as its existing member without joining or exposing c
   await client.connect(transport);
   const names = (await client.listTools()).tools.map((t) => t.name);
   assert.ok(!names.includes("join") && !names.includes("speak"));
+  const cursor = app.store.snapshot(roomId).cursor;
+  const historyResult = await client.callTool({
+    name: "history",
+    arguments: { after: cursor },
+  });
+  assert.ok(!historyResult.isError);
+  assert.deepEqual(JSON.parse(historyResult.content[0].text).events, []);
   const claim = await client.callTool({
     name: "claim_artifact",
     arguments: { path: "findings.md" },

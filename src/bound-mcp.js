@@ -28,7 +28,15 @@ const tool = (name, description, inputSchema, action, map = (a) => a) =>
     try {
       return {
         content: [
-          { type: "text", text: JSON.stringify(await api(action, map(a))) },
+          {
+            type: "text",
+            text: JSON.stringify(
+              await api(
+                typeof action === "function" ? action(a) : action,
+                map(a),
+              ),
+            ),
+          },
         ],
       };
     } catch (e) {
@@ -37,9 +45,9 @@ const tool = (name, description, inputSchema, action, map = (a) => a) =>
   });
 tool(
   "history",
-  "Read the current room history. Your session already belongs to this room; final replies are published automatically.",
-  {},
-  "history",
+  "Read paginated room history after a cursor. Repeat with the returned cursor while hasMore is true. Final replies are published automatically.",
+  { after: z.number().int().nonnegative().default(0) },
+  (a) => `history?after=${a.after}`,
   () => undefined,
 );
 tool(
