@@ -29,13 +29,28 @@ export async function startServer({
   ensureHome(root);
   // An OS-backed SQLite lock has no stale PID or stale-directory takeover race.
   // Keep it on a separate database so ordinary state transactions can commit.
-  const authority = new DatabaseSync(join(root, "authority.sqlite"));
-  try {
-    authority.exec("PRAGMA busy_timeout=0; BEGIN EXCLUSIVE;");
-  } catch (e) {
-    authority.close();
-    throw new Error("Converso already owns this data directory", { cause: e });
+  let authority, lockError;
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const candidate = new DatabaseSync(join(root, "authority.sqlite"));
+    try {
+      candidate.exec("PRAGMA busy_timeout=0; BEGIN EXCLUSIVE;");
+      authority = candidate;
+      break;
+    } catch (e) {
+      candidate.close();
+      if (e.errcode !== 5 && e.errcode !== 6) throw e;
+      lockError = e;
+      // Simultaneous first opens can all hold shared locks while upgrading.
+      // Close the losing handle before jittered retries to let a winner emerge.
+      await new Promise((resolve) =>
+        setTimeout(resolve, 40 + Math.random() * 100),
+      );
+    }
   }
+  if (!authority)
+    throw new Error("Converso already owns this data directory", {
+      cause: lockError,
+    });
   let store;
   try {
     store = new Store(root, storeOptions);

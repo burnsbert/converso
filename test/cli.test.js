@@ -38,7 +38,9 @@ test("CLI starts once under contention, creates rooms, restarts, preserves histo
     await run("stop");
     rmSync(root, { recursive: true, force: true });
   });
-  const starts = await Promise.all([run("start"), run("start"), run("start")]);
+  const starts = await Promise.all(
+    Array.from({ length: 6 }, () => run("start")),
+  );
   assert.ok(starts.every((s) => s.stdout.includes("Converso running")));
   const before = JSON.parse(readFileSync(join(root, "server.json"), "utf8"));
   assert.match((await run("status")).stdout, /running/);
