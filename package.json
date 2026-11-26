@@ -1,0 +1,42 @@
+{
+  "name": "@burnsbert/converso",
+  "version": "0.1.0",
+  "description": "Local collaboration rooms for coding agents and humans",
+  "type": "module",
+  "bin": {
+    "converso": "bin/converso.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node bin/converso.js start",
+    "test": "node --test --test-concurrency=1",
+    "check": "node --check src/store.js && node --check src/server.js && node --check src/mcp.js && node --check bin/converso.js && node --check web/app.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "web",
+    "skills",
+    "souls",
+    "PLAN.md",
+    "tech-design-converso.md",
+    "tech-design-converso.html",
+    "VERIFICATION.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/burnsbert/converso.git"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

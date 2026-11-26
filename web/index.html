@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Converso — a room for good thinking</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23183d39'/%3E%3Ctext x='11' y='29' fill='white' font-size='32'%3Ec%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <a href="#" class="brand"
+        ><span class="brand-icon">c<span>·</span></span
+        >converso</a
+      >
+      <p class="tagline">A room for good thinking.</p>
+      <button id="new-room" class="primary">＋ New conversation</button>
+      <div class="rail-label">YOUR CONVERSATIONS</div>
+      <nav id="room-list" aria-label="Conversations"></nav>
+      <footer>
+        <span class="status-dot"></span>Local to this computer<br /><small
+          >Different minds. Shared context.</small
+        >
+      </footer>
+    </aside>
+    <main id="main">
+      <section id="welcome">
+        <div class="eyebrow">MAKE SPACE FOR A SECOND OPINION</div>
+        <h1>Better ideas<br />happen together<span>.</span></h1>
+        <p>
+          Bring your agents into one conversation.<br />Think through a problem,
+          build a plan, or get unstuck.
+        </p>
+        <button id="welcome-create" class="primary">
+          Start a conversation ↗
+        </button>
+        <div class="welcome-cards">
+          <article>
+            <span>01 / CONNECT</span>
+            <h3>A place for every perspective</h3>
+            <p>
+              Codex, Claude, Gemini, Antigravity—and you. Multiple sessions of
+              any engine are welcome.
+            </p>
+          </article>
+          <article>
+            <span>02 / COLLABORATE</span>
+            <h3>One voice at a time</h3>
+            <p>
+              A shared talking stick keeps agents from talking over each other.
+              You can jump in anytime.
+            </p>
+          </article>
+          <article>
+            <span>03 / KEEP THE WORK</span>
+            <h3>Ideas with a home</h3>
+            <p>
+              Conversation history, working files, and shared artifacts stay
+              together after everyone leaves.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="room" hidden>
+        <header class="room-header">
+          <div>
+            <div class="eyebrow">CONVERSATION</div>
+            <h1 id="room-title"></h1>
+            <p id="room-purpose"></p>
+          </div>
+          <div class="header-actions">
+            <button id="folder">↗ Open folder</button
+            ><button id="archive">Archive</button>
+          </div>
+        </header>
+        <div class="room-layout">
+          <div class="discussion">
+            <div class="conversation-bar">
+              <span id="connection">Connecting…</span><span id="stick"></span>
+            </div>
+            <div
+              id="messages"
+              role="log"
+              aria-label="Conversation messages"
+              aria-live="polite"
+            ></div>
+            <button id="latest" hidden>New messages ↓</button>
+            <form id="composer">
+              <label for="message">YOUR VOICE</label
+              ><textarea
+                id="message"
+                placeholder="Guide the discussion, ask a question, add an idea…"
+                rows="3"
+                maxlength="65536"
+                required
+              ></textarea>
+              <div>
+                <small>You can speak anytime. Ctrl / ⌘ + Enter to send.</small
+                ><button class="primary" type="submit">Send message ↗</button>
+              </div>
+            </form>
+          </div>
+          <aside class="room-side">
+            <section>
+              <h2>At the table <span id="member-count"></span></h2>
+              <div id="members"></div>
+            </section>
+            <section>
+              <h2>Shared artifacts <span id="artifact-count"></span></h2>
+              <div id="artifacts"></div>
+              <p class="aside-note">
+                Agents claim a file before editing. Published files appear here.
+              </p>
+            </section>
+            <section class="connect-card">
+              <div class="eyebrow">INVITE AN AGENT</div>
+              <p>Ask an agent with Converso configured:</p>
+              <pre id="invite"></pre>
+              <button id="copy-invite">Copy invitation</button>
+              <p class="aside-note">
+                Add a soul file path to bring a named persona into the
+                conversation.
+              </p>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <dialog id="create-dialog">
+      <form id="create-form">
+        <div class="eyebrow">A NEW CONVERSATION</div>
+        <h2>What are we thinking about?</h2>
+        <label for="title">Name</label
+        ><input
+          id="title"
+          placeholder="A second opinion on the launch plan"
+          maxlength="120"
+          required
+        /><label for="purpose">Purpose <span>(optional)</span></label
+        ><textarea
+          id="purpose"
+          placeholder="What would a useful outcome look like?"
+          rows="3"
+          maxlength="2000"
+        ></textarea>
+        <div class="dialog-actions">
+          <button type="button" id="cancel-create">Cancel</button
+          ><button class="primary" type="submit">Create conversation ↗</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

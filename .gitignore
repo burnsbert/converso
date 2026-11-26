@@ -1,0 +1,5 @@
+node_modules/
+.converso/
+test-results/
+*.tgz
+.playwright-mcp/
